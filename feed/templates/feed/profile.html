@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ target_user.username }}'s Profile</title>
+</head>
+<body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+
+    <div style="margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee;">
+        <a href="{% url 'home' %}" style="text-decoration: none; font-weight: bold;">← Back to Feed</a>
+    </div>
+
+    <div style="background-color: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 30px; text-align: center;">
+        <h2 style="margin: 0 0 10px 0;">@{{ target_user.username }}</h2>
+        
+        <p style="margin: 0 0 15px 0;">
+            <strong>{{ target_user.followers.count }}</strong> Followers &nbsp;|&nbsp; 
+            <strong>{{ target_user.following.count }}</strong> Following
+        </p>
+
+        {% if user.is_authenticated and user != target_user %}
+            <form method="POST" action="{% url 'follow_user' target_user.username %}">
+                {% csrf_token %}
+                <button type="submit" style="padding: 8px 20px; cursor: pointer; background-color: {% if is_following %}#ccc{% else %}#0275d8{% endif %}; color: {% if is_following %}black{% else %}white{% endif %}; border: none; border-radius: 4px; font-weight: bold;">
+                    {% if is_following %}Unfollow{% else %}Follow{% endif %}
+                </button>
+            </form>
+        {% endif %}
+    </div>
+
+    <h3>Posts by {{ target_user.username }}</h3>
+    {% for post in user_posts %}
+        <div style="border: 1px solid #ccc; padding: 15px; margin-bottom: 15px; border-radius: 8px;">
+            <p style="margin: 0 0 10px 0;">{{ post.content }}</p>
+            <small style="color: gray;">Posted on: {{ post.created_at|date:"F d, Y h:i A" }}</small>
+            <div style="margin-top: 10px;">
+                <strong style="font-size: 0.9em;">❤️ {{ post.likes.count }} Likes</strong> | 
+                <strong style="font-size: 0.9em;">💬 {{ post.comments.count }} Comments</strong>
+            </div>
+        </div>
+    {% empty %}
+        <p>This user hasn't posted anything yet.</p>
+    {% endfor %}
+
+</body>
+</html>
